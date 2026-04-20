@@ -1,0 +1,1066 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#F5F5F7;--surface:#FFFFFF;--surface2:#F5F5F7;--surface3:#E8E8ED;
+    --text:#1D1D1F;--text2:#6E6E73;--text3:#AEAEB2;
+    --blue:#0071E3;--blue-light:#E8F1FB;--blue-dark:#004D9E;
+    --green:#30D158;--green-light:#E6F9EC;--green-dark:#1A7431;
+    --orange:#FF9500;--orange-light:#FFF3E0;--orange-dark:#A05A00;
+    --purple:#BF5AF2;--purple-light:#F5E8FF;--purple-dark:#7B2DA8;
+    --red:#FF3B30;--red-light:#FFE8E7;--red-dark:#A01F17;
+    --teal:#32ADE6;--teal-light:#E3F4FD;--teal-dark:#1A6B99;
+    --border:#D2D2D7;--radius:12px;--radius-sm:8px;--radius-lg:18px;
+    --shadow:0 1px 3px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.05);
+    --shadow-lg:0 4px 16px rgba(0,0,0,0.12),0 8px 24px rgba(0,0,0,0.08);
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:0;overflow-x:hidden}
+  
+  /* Layout */
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:240px;background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-right:1px solid var(--border);padding:20px 0;display:flex;flex-direction:column;gap:4px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;z-index:100}
+  .main{flex:1;overflow-y:auto;padding:24px;max-width:1100px}
+  
+  /* Sidebar */
+  .sidebar-logo{padding:0 16px 16px;border-bottom:1px solid var(--border);margin-bottom:8px}
+  .sidebar-logo h1{font-size:17px;font-weight:700;color:var(--text);letter-spacing:-0.3px}
+  .sidebar-logo p{font-size:11px;color:var(--text2);margin-top:2px}
+  .nav-section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;padding:8px 16px 4px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:0 8px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;font-size:13.5px;font-weight:500;color:var(--text2);border:none;background:none;width:calc(100% - 16px);text-align:left}
+  .nav-item:hover{background:var(--surface3);color:var(--text)}
+  .nav-item.active{background:var(--blue-light);color:var(--blue)}
+  .nav-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .nav-item.active .nav-icon{background:var(--blue);color:#fff}
+  .nav-item:not(.active) .nav-icon{background:var(--surface3)}
+  
+  /* Goal colors */
+  .goal-0{--gc:var(--blue);--gcl:var(--blue-light);--gcd:var(--blue-dark)}
+  .goal-1{--gc:var(--orange);--gcl:var(--orange-light);--gcd:var(--orange-dark)}
+  .goal-2{--gc:var(--green);--gcl:var(--green-light);--gcd:var(--green-dark)}
+  .goal-3{--gc:var(--purple);--gcl:var(--purple-light);--gcd:var(--purple-dark)}
+  .goal-4{--gc:var(--teal);--gcl:var(--teal-light);--gcd:var(--teal-dark)}
+  
+  /* Cards */
+  .card{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);padding:20px;box-shadow:var(--shadow)}
+  .card-sm{padding:14px 16px}
+  
+  /* Header */
+  .page-header{margin-bottom:24px}
+  .page-header h2{font-size:28px;font-weight:700;letter-spacing:-0.5px;color:var(--text)}
+  .page-header p{font-size:14px;color:var(--text2);margin-top:3px}
+  
+  /* Grid */
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  
+  /* Goal cards on dashboard */
+  .goal-card{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);padding:18px;cursor:pointer;transition:all 0.2s;box-shadow:var(--shadow)}
+  .goal-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .goal-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .goal-emoji{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--gcl);flex-shrink:0}
+  .goal-title{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}
+  .goal-subtitle{font-size:12px;color:var(--text2);margin-top:2px}
+  .progress-bar-bg{height:5px;background:var(--surface3);border-radius:99px;overflow:hidden;margin-bottom:8px}
+  .progress-bar-fill{height:100%;background:var(--gc);border-radius:99px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1)}
+  .progress-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--text2)}
+  .progress-meta span:first-child{font-weight:600;color:var(--gc)}
+  
+  /* Stat cards */
+  .stat-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:14px 16px}
+  .stat-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+  .stat-value{font-size:24px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+  .stat-sub{font-size:12px;color:var(--text2);margin-top:2px}
+  .stat-trend{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 7px;border-radius:99px;margin-top:4px}
+  .trend-up{background:#E6F9EC;color:#1A7431}
+  .trend-down{background:#FFE8E7;color:#A01F17}
+  
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:500;cursor:pointer;transition:all 0.15s;border:none;font-family:inherit}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-primary:hover{background:var(--blue-dark)}
+  .btn-secondary{background:var(--surface3);color:var(--text)}
+  .btn-secondary:hover{background:var(--border)}
+  .btn-sm{padding:6px 12px;font-size:12.5px}
+  .btn-danger{background:var(--red-light);color:var(--red-dark)}
+  
+  /* Forms */
+  .form-group{margin-bottom:14px}
+  .form-label{display:block;font-size:12.5px;font-weight:500;color:var(--text2);margin-bottom:5px;letter-spacing:0.1px}
+  .form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--text);background:var(--surface);font-family:inherit;transition:border 0.15s;outline:none}
+  .form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,0.12)}
+  textarea.form-input{resize:vertical;min-height:80px;line-height:1.5}
+  
+  /* Tags */
+  .tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:500}
+  
+  /* Entry list */
+  .entry-item{padding:14px 0;border-bottom:1px solid var(--surface3);display:flex;gap:14px;align-items:flex-start}
+  .entry-item:last-child{border-bottom:none}
+  .entry-date-badge{flex-shrink:0;text-align:center;background:var(--gcl,var(--blue-light));border-radius:var(--radius-sm);padding:6px 10px;min-width:46px}
+  .entry-date-badge .day{font-size:18px;font-weight:700;color:var(--gc,var(--blue));line-height:1}
+  .entry-date-badge .mon{font-size:10px;font-weight:600;color:var(--gcd,var(--blue-dark));text-transform:uppercase;letter-spacing:0.5px}
+  .entry-content{flex:1}
+  .entry-type{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;color:var(--gc,var(--blue))}
+  .entry-text{font-size:13.5px;color:var(--text);line-height:1.5}
+  .entry-actions{display:flex;gap:6px;margin-top:8px}
+  
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--surface);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+  .modal-title{font-size:19px;font-weight:700;margin-bottom:18px;letter-spacing:-0.3px}
+  .modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+  
+  /* Tabs */
+  .tab-bar{display:flex;background:var(--surface3);border-radius:var(--radius-sm);padding:3px;gap:2px;margin-bottom:20px}
+  .tab{flex:1;text-align:center;padding:7px 12px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);transition:all 0.15s;border:none;background:none;font-family:inherit}
+  .tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+  
+  /* Chart */
+  .mini-chart{height:60px;display:flex;align-items:flex-end;gap:3px}
+  .chart-bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;transition:height 0.4s}
+  
+  /* Streak */
+  .streak-grid{display:flex;gap:4px;flex-wrap:wrap}
+  .streak-dot{width:14px;height:14px;border-radius:3px;background:var(--surface3)}
+  .streak-dot.filled{background:var(--gc,var(--blue))}
+  .streak-dot.today{outline:2px solid var(--gc,var(--blue));outline-offset:1px}
+  
+  /* Section */
+  .section{margin-bottom:24px}
+  .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .section-title{font-size:17px;font-weight:600;letter-spacing:-0.2px}
+  
+  /* Mobile nav */
+  .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:8px 0 20px;z-index:200}
+  .mobile-nav-items{display:flex;justify-content:space-around}
+  .mobile-nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 8px;border-radius:8px;cursor:pointer;font-size:10px;color:var(--text2);border:none;background:none;font-family:inherit;min-width:54px}
+  .mobile-nav-item.active{color:var(--blue)}
+  .mobile-nav-icon{font-size:22px;line-height:1}
+  
+  /* Empty state */
+  .empty-state{text-align:center;padding:48px 24px;color:var(--text2)}
+  .empty-state .icon{font-size:48px;margin-bottom:12px;opacity:0.6}
+  .empty-state h3{font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px}
+  .empty-state p{font-size:13.5px;line-height:1.5}
+  
+  /* Analytics */
+  .heatmap{display:flex;flex-direction:column;gap:3px}
+  .heatmap-row{display:flex;gap:3px;align-items:center}
+  .heatmap-label{font-size:10px;color:var(--text3);width:22px;text-align:right;flex-shrink:0}
+  .heatmap-cell{width:14px;height:14px;border-radius:3px;background:var(--surface3);flex-shrink:0}
+  .heatmap-cell.l1{background:var(--gcl,var(--blue-light))}
+  .heatmap-cell.l2{background:#85B7EB}
+  .heatmap-cell.l3{background:var(--gc,var(--blue))}
+  .heatmap-cell.l4{background:var(--gcd,var(--blue-dark))}
+  
+  /* Responsive */
+  @media(max-width:768px){
+    .sidebar{display:none}
+    .main{padding:16px;padding-bottom:90px}
+    .mobile-nav{display:block}
+    .grid-2{grid-template-columns:1fr}
+    .grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}
+    .page-header h2{font-size:22px}
+  }
+  @media(max-width:420px){
+    .grid-3,.grid-4{grid-template-columns:1fr}
+  }
+  
+  /* Page visibility */
+  .page{display:none}
+  .page.active{display:block}
+  
+  /* Pill badge */
+  .badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font-size:10px;font-weight:700;background:var(--blue);color:#fff}
+  
+  /* Today banner */
+  .today-date{font-size:12px;color:var(--text2);background:var(--surface3);padding:3px 10px;border-radius:99px;font-weight:500}
+  
+  /* Welcome pill */
+  .welcome-pill{display:inline-flex;align-items:center;gap:6px;background:var(--blue-light);color:var(--blue-dark);font-size:12.5px;font-weight:600;padding:4px 12px;border-radius:99px;margin-bottom:8px}
+  
+  /* Divider */
+  .divider{height:1px;background:var(--border);margin:16px 0}
+  
+  /* Mobile header */
+  .mobile-header{display:none;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:8px}
+  @media(max-width:768px){.mobile-header{display:flex}}
+  .mobile-logo{font-size:18px;font-weight:700;color:var(--text)}
+  
+  .goal-nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 8px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.15s;font-size:13px;font-weight:500;color:var(--text2);border:none;background:none;width:calc(100%-16px);text-align:left}
+  .goal-nav-item:hover{background:var(--surface3);color:var(--text)}
+  .goal-nav-item.active{background:var(--gcl);color:var(--gc)}
+  .goal-nav-dot{width:8px;height:8px;border-radius:50%;background:var(--gc,#ccc);flex-shrink:0}
+  
+  .actions-bar{display:flex;gap:8px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+  .divider-v{width:1px;height:24px;background:var(--border)}
+  
+  .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1>📈 Apex Tracker</h1>
+      <p>Your journey to the top</p>
+    </div>
+    
+    <div class="nav-section-label">Navigation</div>
+    <button class="nav-item active" onclick="navigate('dashboard')">
+      <div class="nav-icon">🏠</div> Dashboard
+    </button>
+    <button class="nav-item" onclick="navigate('log')">
+      <div class="nav-icon">✏️</div> Log Entry
+    </button>
+    <button class="nav-item" onclick="navigate('analytics')">
+      <div class="nav-icon">📊</div> Analytics
+    </button>
+    <button class="nav-item" onclick="navigate('projects')">
+      <div class="nav-icon">📁</div> Projects
+    </button>
+    
+    <div class="nav-section-label" style="margin-top:8px">Goals</div>
+    <div id="sidebar-goals"></div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Mobile header -->
+    <div class="mobile-header">
+      <div class="mobile-logo">📈 Apex</div>
+      <button class="btn btn-primary btn-sm" onclick="openLogModal()">+ Log</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div class="welcome-pill">🌅 Good day!</div>
+            <h2>My Progress Hub</h2>
+            <p>Track your journey across all 5 goals</p>
+          </div>
+          <div class="today-date" id="today-date-display"></div>
+        </div>
+      </div>
+      
+      <!-- Stats row -->
+      <div class="grid-4 section" id="dashboard-stats"></div>
+      
+      <!-- Goals -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">My Goals</div>
+          <button class="btn btn-primary btn-sm" onclick="openLogModal()">+ Log Today</button>
+        </div>
+        <div class="grid-2" id="goal-cards-grid"></div>
+      </div>
+      
+      <!-- Recent entries -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Recent Activity</div>
+        </div>
+        <div class="card" id="recent-entries-list"></div>
+      </div>
+    </div>
+    
+    <!-- Log Entry Page -->
+    <div class="page" id="page-log">
+      <div class="page-header">
+        <h2>Log Entry</h2>
+        <p>Document what you learned and practiced today</p>
+      </div>
+      
+      <div class="card" style="max-width:600px">
+        <div class="form-group">
+          <label class="form-label">Goal</label>
+          <select class="form-input" id="log-goal-select">
+            <option value="">Select a goal...</option>
+          </select>
+        </div>
+        
+        <div class="tab-bar" id="entry-type-tabs">
+          <button class="tab active" onclick="switchEntryTab('learned')">💡 What I Learned</button>
+          <button class="tab" onclick="switchEntryTab('practiced')">🏋️ What I Practiced</button>
+        </div>
+        
+        <div id="log-learned-section">
+          <div class="form-group">
+            <label class="form-label">Topic / Concept</label>
+            <input type="text" class="form-input" id="log-learned-topic" placeholder="e.g. Dynamic Programming, MOSFET basics…">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Details</label>
+            <textarea class="form-input" id="log-learned-detail" placeholder="Describe what you learned in detail…"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Source / Reference (optional)</label>
+            <input type="text" class="form-input" id="log-learned-source" placeholder="e.g. NPTEL, Book Chapter 3, YouTube…">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confidence Level</label>
+            <select class="form-input" id="log-learned-confidence">
+              <option value="1">⭐ Beginner — just explored</option>
+              <option value="2">⭐⭐ Understood basics</option>
+              <option value="3" selected>⭐⭐⭐ Solid understanding</option>
+              <option value="4">⭐⭐⭐⭐ Can apply it</option>
+              <option value="5">⭐⭐⭐⭐⭐ Mastered it</option>
+            </select>
+          </div>
+        </div>
+        
+        <div id="log-practiced-section" style="display:none">
+          <div class="form-group">
+            <label class="form-label">Practice Activity</label>
+            <input type="text" class="form-input" id="log-practiced-activity" placeholder="e.g. Solved 10 GATE questions, edited a 5-min video…">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Details</label>
+            <textarea class="form-input" id="log-practiced-detail" placeholder="Describe what you practiced, challenges faced…"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Duration</label>
+            <select class="form-input" id="log-practiced-duration">
+              <option value="30">30 minutes</option>
+              <option value="60" selected>1 hour</option>
+              <option value="90">1.5 hours</option>
+              <option value="120">2 hours</option>
+              <option value="180">3 hours</option>
+              <option value="240">4+ hours</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Performance</label>
+            <select class="form-input" id="log-practiced-performance">
+              <option value="1">😓 Struggled a lot</option>
+              <option value="2">😐 Got through it</option>
+              <option value="3" selected>😊 Decent session</option>
+              <option value="4">😃 Great session</option>
+              <option value="5">🔥 Peak performance</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" id="log-date">
+        </div>
+        
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-primary" onclick="saveEntry()" id="save-btn">Save Entry</button>
+          <button class="btn btn-secondary" onclick="clearLogForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Analytics Page -->
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <h2>Analytics</h2>
+        <p>Track your progress rate and growth</p>
+      </div>
+      
+      <div class="grid-2 section" id="analytics-goal-selector" style="gap:10px;margin-bottom:20px">
+      </div>
+      
+      <div id="analytics-content"></div>
+    </div>
+    
+    <!-- Projects Page -->
+    <div class="page" id="page-projects">
+      <div class="page-header">
+        <h2>Projects & Resources</h2>
+        <p>Save links, notes, and programmes for each goal</p>
+      </div>
+      
+      <div class="actions-bar">
+        <button class="btn btn-primary btn-sm" onclick="openProjectModal()">+ Add Project</button>
+        <select class="form-input" id="project-filter" style="width:auto;padding:6px 10px;font-size:12.5px" onchange="renderProjects()">
+          <option value="">All Goals</option>
+        </select>
+      </div>
+      
+      <div id="projects-grid"></div>
+    </div>
+    
+    <!-- Goal Detail Page -->
+    <div class="page" id="page-goal-detail">
+      <div class="page-header" id="goal-detail-header"></div>
+      <div id="goal-detail-content"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Mobile Bottom Nav -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-items">
+    <button class="mobile-nav-item active" onclick="navigate('dashboard')">
+      <div class="mobile-nav-icon">🏠</div> Home
+    </button>
+    <button class="mobile-nav-item" onclick="navigate('log')">
+      <div class="mobile-nav-icon">✏️</div> Log
+    </button>
+    <button class="mobile-nav-item" onclick="navigate('analytics')">
+      <div class="mobile-nav-icon">📊</div> Analytics
+    </button>
+    <button class="mobile-nav-item" onclick="navigate('projects')">
+      <div class="mobile-nav-icon">📁</div> Projects
+    </button>
+  </div>
+</nav>
+
+<!-- Log Modal (quick from dashboard) -->
+<div class="modal-overlay" id="log-modal">
+  <div class="modal">
+    <div class="modal-title">📝 Quick Log Entry</div>
+    <div class="form-group">
+      <label class="form-label">Goal</label>
+      <select class="form-input" id="modal-goal-select"></select>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchModalTab('learned')">💡 Learned</button>
+      <button class="tab" onclick="switchModalTab('practiced')">🏋️ Practiced</button>
+    </div>
+    <div id="modal-learned">
+      <div class="form-group">
+        <label class="form-label">Topic</label>
+        <input type="text" class="form-input" id="modal-learned-topic" placeholder="What did you learn?">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Details</label>
+        <textarea class="form-input" id="modal-learned-detail" placeholder="Brief description..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confidence</label>
+        <select class="form-input" id="modal-learned-confidence">
+          <option value="1">⭐ Just explored</option>
+          <option value="2">⭐⭐ Understood basics</option>
+          <option value="3" selected>⭐⭐⭐ Solid understanding</option>
+          <option value="4">⭐⭐⭐⭐ Can apply it</option>
+          <option value="5">⭐⭐⭐⭐⭐ Mastered</option>
+        </select>
+      </div>
+    </div>
+    <div id="modal-practiced" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Activity</label>
+        <input type="text" class="form-input" id="modal-practiced-activity" placeholder="What did you practice?">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Details</label>
+        <textarea class="form-input" id="modal-practiced-detail" placeholder="Brief description..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Duration</label>
+        <select class="form-input" id="modal-practiced-duration">
+          <option value="30">30 min</option>
+          <option value="60" selected>1 hour</option>
+          <option value="90">1.5 hours</option>
+          <option value="120">2 hours</option>
+          <option value="180">3 hours</option>
+          <option value="240">4+ hours</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('log-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveModalEntry()" id="modal-save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Project Modal -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal">
+    <div class="modal-title">📁 Add Project / Resource</div>
+    <div class="form-group">
+      <label class="form-label">Goal</label>
+      <select class="form-input" id="proj-goal-select"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input type="text" class="form-input" id="proj-title" placeholder="e.g. GATE 2025 Mock Test Series">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-input" id="proj-type">
+        <option value="project">🔨 Project</option>
+        <option value="course">🎓 Course</option>
+        <option value="book">📚 Book</option>
+        <option value="resource">🔗 Resource / Link</option>
+        <option value="program">💻 Programme / Code</option>
+        <option value="note">📝 Note</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description / Link</label>
+      <textarea class="form-input" id="proj-desc" placeholder="Add description, link, or notes..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-input" id="proj-status">
+        <option value="planned">📋 Planned</option>
+        <option value="ongoing">🔄 Ongoing</option>
+        <option value="done">✅ Completed</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('project-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const GOALS = [
+  {id:'gate', name:'GATE Topper', short:'GATE', emoji:'🎓', color:'blue', target:'Gate 2025 — AIR < 100'},
+  {id:'cat', name:'CAT Topper', short:'CAT', emoji:'📐', color:'orange', target:'CAT 2025 — 99.9 percentile'},
+  {id:'editor', name:'Pro Video Editor', short:'Editor', emoji:'🎬', color:'green', target:'Earn ₹1L+/month as editor'},
+  {id:'vlsi', name:'VLSI Specialist', short:'VLSI', emoji:'⚡', color:'purple', target:'All certs + portfolio projects'},
+  {id:'quantum', name:'Quantum Engineer', short:'Quantum', emoji:'🔬', color:'teal', target:'Quantum hardware research'},
+];
+const GOAL_CLASS = {gate:'goal-0',cat:'goal-1',editor:'goal-2',vlsi:'goal-3',quantum:'goal-4'};
+
+let DB = {entries:[], projects:[], selectedAnalyticsGoal:'gate'};
+let currentPage = 'dashboard';
+let entryType = 'learned';
+let modalEntryType = 'learned';
+
+async function loadDB(){
+  try{
+    const r = await window.storage.get('apex_db');
+    if(r) DB = JSON.parse(r.value);
+  }catch(e){}
+}
+
+async function saveDB(){
+  try{await window.storage.set('apex_db', JSON.stringify(DB));}catch(e){}
+}
+
+function today(){
+  return new Date().toISOString().split('T')[0];
+}
+
+function fmtDate(d){
+  const dt = new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+}
+
+function fmtMonth(d){
+  return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{month:'short'}).toUpperCase();
+}
+
+function fmtDay(d){
+  return new Date(d+'T00:00:00').getDate();
+}
+
+function getGoal(id){return GOALS.find(g=>g.id===id);}
+
+function getEntriesForGoal(gid){return DB.entries.filter(e=>e.goalId===gid);}
+
+function calcProgress(gid){
+  const entries = getEntriesForGoal(gid);
+  if(!entries.length) return 0;
+  const days = new Set(entries.map(e=>e.date)).size;
+  return Math.min(100, Math.round(days * 2));
+}
+
+function getStreak(){
+  const allDates = [...new Set(DB.entries.map(e=>e.date))].sort().reverse();
+  if(!allDates.length) return 0;
+  let streak = 0, d = new Date();
+  for(let i=0; i<365; i++){
+    const ds = d.toISOString().split('T')[0];
+    if(allDates.includes(ds)) streak++;
+    else if(i>0) break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+function navigate(page, extra){
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-item').forEach(n=>n.classList.remove('active'));
+  const navBtns = document.querySelectorAll('.nav-item');
+  navBtns.forEach(b=>{if(b.textContent.trim().toLowerCase().includes(page.replace('-',' '))) b.classList.add('active');});
+  const mobileItems = document.querySelectorAll('.mobile-nav-item');
+  mobileItems.forEach(b=>{if(b.textContent.trim().toLowerCase().includes(page)) b.classList.add('active');});
+  if(page==='dashboard') renderDashboard();
+  if(page==='analytics') renderAnalytics();
+  if(page==='projects') renderProjects();
+  if(page==='log') setLogDate();
+  if(page==='goal-detail' && extra) renderGoalDetail(extra);
+  window.scrollTo(0,0);
+}
+
+function renderSidebarGoals(){
+  const c = document.getElementById('sidebar-goals');
+  c.innerHTML = GOALS.map((g,i)=>`
+    <button class="goal-nav-item goal-${i}" onclick="navigate('goal-detail','${g.id}')" style="display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:1px 8px">
+      <div class="goal-nav-dot"></div>
+      <span style="font-size:12.5px;font-weight:500;color:var(--text2)">${g.emoji} ${g.short}</span>
+    </button>`).join('');
+}
+
+function populateGoalSelects(){
+  const opts = GOALS.map(g=>`<option value="${g.id}">${g.emoji} ${g.name}</option>`).join('');
+  ['log-goal-select','modal-goal-select','proj-goal-select','project-filter'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el){
+      if(id==='project-filter') el.innerHTML = `<option value="">All Goals</option>` + opts;
+      else el.innerHTML = opts;
+    }
+  });
+}
+
+function renderDashboard(){
+  document.getElementById('today-date-display').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  
+  const totalEntries = DB.entries.length;
+  const streak = getStreak();
+  const todayEntries = DB.entries.filter(e=>e.date===today()).length;
+  const activeGoals = GOALS.filter(g=>getEntriesForGoal(g.id).length>0).length;
+  
+  document.getElementById('dashboard-stats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Entries</div>
+      <div class="stat-value">${totalEntries}</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Current Streak</div>
+      <div class="stat-value">${streak} 🔥</div>
+      <div class="stat-sub">${streak>0?'Keep it up!':'Log today!'}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Today's Logs</div>
+      <div class="stat-value">${todayEntries}</div>
+      <div class="stat-sub">${todayEntries>0?'Great work!':'Nothing yet'}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Goals</div>
+      <div class="stat-value">${activeGoals}/5</div>
+      <div class="stat-sub">Goals with entries</div>
+    </div>`;
+  
+  document.getElementById('goal-cards-grid').innerHTML = GOALS.map((g,i)=>{
+    const prog = calcProgress(g.id);
+    const cnt = getEntriesForGoal(g.id).length;
+    const days = new Set(getEntriesForGoal(g.id).map(e=>e.date)).size;
+    return `<div class="goal-card goal-${i}" onclick="navigate('goal-detail','${g.id}')">
+      <div class="goal-header">
+        <div class="goal-emoji">${g.emoji}</div>
+        <div>
+          <div class="goal-title">${g.name}</div>
+          <div class="goal-subtitle">${g.target}</div>
+        </div>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${prog}%"></div></div>
+      <div class="progress-meta">
+        <span>${prog}% Progress</span>
+        <span>${days} days · ${cnt} entries</span>
+      </div>
+    </div>`;
+  }).join('');
+  
+  const recent = [...DB.entries].sort((a,b)=>b.timestamp-a.timestamp).slice(0,8);
+  const rl = document.getElementById('recent-entries-list');
+  if(!recent.length){
+    rl.innerHTML = `<div class="empty-state"><div class="icon">📝</div><h3>No entries yet</h3><p>Start logging your learning journey today!</p></div>`;
+  } else {
+    rl.innerHTML = recent.map(e=>{
+      const g = getGoal(e.goalId);
+      const gi = GOALS.findIndex(x=>x.id===e.goalId);
+      return `<div class="entry-item goal-${gi}">
+        <div class="entry-date-badge">
+          <div class="day">${fmtDay(e.date)}</div>
+          <div class="mon">${fmtMonth(e.date)}</div>
+        </div>
+        <div class="entry-content">
+          <div class="entry-type">${e.type==='learned'?'💡 Learned':'🏋️ Practiced'} · ${g?g.short:''}</div>
+          <div class="entry-text">${e.type==='learned'?`<strong>${e.topic}</strong> — ${e.detail}`:`<strong>${e.activity}</strong> — ${e.detail}`}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function renderGoalDetail(gid){
+  const g = getGoal(gid);
+  const gi = GOALS.findIndex(x=>x.id===gid);
+  const entries = [...getEntriesForGoal(gid)].sort((a,b)=>b.timestamp-a.timestamp);
+  const days = new Set(entries.map(e=>e.date)).size;
+  const learned = entries.filter(e=>e.type==='learned');
+  const practiced = entries.filter(e=>e.type==='practiced');
+  const prog = calcProgress(gid);
+  
+  document.getElementById('goal-detail-header').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">
+      <button class="btn btn-secondary btn-sm" onclick="navigate('dashboard')">← Back</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:12px" class="goal-${gi}">
+      <div style="width:56px;height:56px;border-radius:14px;background:var(--gcl);display:flex;align-items:center;justify-content:center;font-size:28px">${g.emoji}</div>
+      <div>
+        <h2>${g.name}</h2>
+        <p>${g.target}</p>
+      </div>
+    </div>`;
+  
+  document.getElementById('goal-detail-content').innerHTML = `
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Progress</div><div class="stat-value">${prog}%</div></div>
+      <div class="stat-card"><div class="stat-label">Active Days</div><div class="stat-value">${days}</div></div>
+      <div class="stat-card"><div class="stat-label">Learned</div><div class="stat-value">${learned.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Practiced</div><div class="stat-value">${practiced.length}</div></div>
+    </div>
+    
+    <div class="card goal-${gi}" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:600;color:var(--text2)">Overall Progress</div>
+        <div style="font-size:14px;font-weight:700;color:var(--gc)">${prog}%</div>
+      </div>
+      <div class="progress-bar-bg" style="height:8px"><div class="progress-bar-fill" style="width:${prog}%"></div></div>
+    </div>
+    
+    <div class="actions-bar">
+      <button class="btn btn-primary btn-sm" onclick="setLogGoal('${gid}');navigate('log')">+ Log Entry</button>
+      <button class="btn btn-secondary btn-sm" onclick="setProjectGoal('${gid}');navigate('projects')">📁 Projects</button>
+    </div>
+    
+    <div class="section">
+      <div class="section-title" style="margin-bottom:12px">All Entries (${entries.length})</div>
+      <div class="card">
+        ${!entries.length?`<div class="empty-state" style="padding:32px"><div class="icon" style="font-size:36px">📭</div><h3>No entries yet</h3><p>Start logging for this goal.</p></div>`:
+        entries.map(e=>`
+          <div class="entry-item goal-${gi}">
+            <div class="entry-date-badge">
+              <div class="day">${fmtDay(e.date)}</div>
+              <div class="mon">${fmtMonth(e.date)}</div>
+            </div>
+            <div class="entry-content">
+              <div class="entry-type">${e.type==='learned'?'💡 Learned':'🏋️ Practiced'}</div>
+              <div class="entry-text">${e.type==='learned'?`<strong>${e.topic}</strong> — ${e.detail}${e.source?` <span style="color:var(--text3)">· ${e.source}</span>`:''}`:
+              `<strong>${e.activity}</strong> — ${e.detail}`}</div>
+              ${e.type==='learned'?`<div style="margin-top:6px;font-size:11.5px;color:var(--text2)">Confidence: ${'⭐'.repeat(parseInt(e.confidence||3))}</div>`:
+              `<div style="margin-top:6px;font-size:11.5px;color:var(--text2)">Duration: ${e.duration} min · Performance: ${'⭐'.repeat(parseInt(e.performance||3))}</div>`}
+              <div class="entry-actions">
+                <button class="btn btn-danger btn-sm" onclick="deleteEntry('${e.id}','${gid}')">Delete</button>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderAnalytics(){
+  const goalSel = document.getElementById('analytics-goal-selector');
+  goalSel.innerHTML = GOALS.map((g,i)=>`
+    <div class="goal-card goal-${i} ${DB.selectedAnalyticsGoal===g.id?'':'opacity-70'}" onclick="selectAnalyticsGoal('${g.id}')" style="cursor:pointer;${DB.selectedAnalyticsGoal===g.id?'outline:2px solid var(--gc);':''}padding:14px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="font-size:22px">${g.emoji}</div>
+        <div>
+          <div style="font-size:13px;font-weight:600">${g.short}</div>
+          <div style="font-size:11px;color:var(--text2)">${calcProgress(g.id)}%</div>
+        </div>
+      </div>
+      <div class="progress-bar-bg" style="margin-top:10px"><div class="progress-bar-fill" style="width:${calcProgress(g.id)}%"></div></div>
+    </div>`).join('');
+  
+  renderAnalyticsContent();
+}
+
+function selectAnalyticsGoal(gid){
+  DB.selectedAnalyticsGoal = gid;
+  renderAnalytics();
+}
+
+function renderAnalyticsContent(){
+  const gid = DB.selectedAnalyticsGoal || 'gate';
+  const g = getGoal(gid);
+  const gi = GOALS.findIndex(x=>x.id===gid);
+  const entries = getEntriesForGoal(gid);
+  const c = document.getElementById('analytics-content');
+  
+  if(!entries.length){
+    c.innerHTML = `<div class="card"><div class="empty-state"><div class="icon">📊</div><h3>No data yet for ${g.name}</h3><p>Start logging entries to see analytics here.</p></div></div>`;
+    return;
+  }
+  
+  const byDate = {};
+  entries.forEach(e=>{ if(!byDate[e.date]) byDate[e.date]=0; byDate[e.date]++;});
+  const sortedDates = Object.keys(byDate).sort();
+  const last14 = sortedDates.slice(-14);
+  
+  const learned = entries.filter(e=>e.type==='learned');
+  const practiced = entries.filter(e=>e.type==='practiced');
+  const avgConf = learned.length ? (learned.reduce((s,e)=>s+(parseInt(e.confidence)||3),0)/learned.length).toFixed(1) : '—';
+  const avgPerf = practiced.length ? (practiced.reduce((s,e)=>s+(parseInt(e.performance)||3),0)/practiced.length).toFixed(1) : '—';
+  const totalMins = practiced.reduce((s,e)=>s+(parseInt(e.duration)||60),0);
+  
+  const maxBar = Math.max(...last14.map(d=>byDate[d]||0), 1);
+  const bars = last14.map(d=>{
+    const h = Math.round(((byDate[d]||0)/maxBar)*100);
+    const lbl = new Date(d+'T00:00:00').toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="font-size:10px;color:var(--text3)">${byDate[d]||0}</div>
+      <div style="width:100%;border-radius:4px 4px 0 0;background:var(--gc);min-height:4px;height:${h}px;max-height:80px;transition:height 0.4s"></div>
+      <div style="font-size:9px;color:var(--text3);transform:rotate(-45deg);transform-origin:center;margin-top:4px;white-space:nowrap">${lbl}</div>
+    </div>`;
+  }).join('');
+  
+  const last7 = sortedDates.slice(-7).filter(d=>byDate[d]>0).length;
+  const weeklyRate = last7;
+  
+  const days90 = [];
+  for(let i=89;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);days90.push(dt.toISOString().split('T')[0]);}
+  const heatCells = days90.map(d=>{
+    const cnt = byDate[d]||0;
+    const cls = cnt===0?'':cnt===1?'l1':cnt===2?'l2':cnt<=4?'l3':'l4';
+    return `<div class="heatmap-cell ${cls}" title="${d}: ${cnt} entries"></div>`;
+  }).join('');
+  
+  c.innerHTML = `
+    <div class="section goal-${gi}">
+      <div class="section-title" style="margin-bottom:14px">${g.emoji} ${g.name} — Analytics</div>
+      
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="stat-card"><div class="stat-label">Total Entries</div><div class="stat-value">${entries.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Active Days</div><div class="stat-value">${sortedDates.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Confidence</div><div class="stat-value">${avgConf}★</div></div>
+        <div class="stat-card"><div class="stat-label">Study Time</div><div class="stat-value">${Math.round(totalMins/60)}h</div></div>
+      </div>
+      
+      <div class="grid-2" style="margin-bottom:16px">
+        <div class="card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:12px">Entries (Last 14 days)</div>
+          <div style="display:flex;align-items:flex-end;gap:3px;height:100px;padding-bottom:24px">
+            ${bars||'<div style="color:var(--text3);font-size:13px">No data</div>'}
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:600;margin-bottom:12px">Session Mix</div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px"><span>💡 Learned</span><span>${learned.length} (${entries.length?Math.round(learned.length/entries.length*100):0}%)</span></div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${entries.length?Math.round(learned.length/entries.length*100):0}%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px"><span>🏋️ Practiced</span><span>${practiced.length} (${entries.length?Math.round(practiced.length/entries.length*100):0}%)</span></div>
+              <div class="progress-bar-bg" style="height:5px"><div style="height:100%;border-radius:99px;background:var(--green);width:${entries.length?Math.round(practiced.length/entries.length*100):0}%"></div></div>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <div style="font-size:12px;color:var(--text2);margin-bottom:3px">Weekly activity rate</div>
+            <div style="font-size:22px;font-weight:700;color:var(--gc)">${weeklyRate}/7 days</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px">Activity Heatmap (Last 90 days)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px">
+          ${heatCells}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:11px;color:var(--text3)">
+          Less <div class="heatmap-cell" style="background:var(--surface3)"></div>
+          <div class="heatmap-cell l1"></div>
+          <div class="heatmap-cell l2"></div>
+          <div class="heatmap-cell l3"></div>
+          <div class="heatmap-cell l4"></div> More
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderProjects(){
+  const filterGoal = document.getElementById('project-filter')?.value || '';
+  const projs = DB.projects.filter(p=>!filterGoal||p.goalId===filterGoal);
+  const c = document.getElementById('projects-grid');
+  
+  if(!projs.length){
+    c.innerHTML = `<div class="card"><div class="empty-state"><div class="icon">📁</div><h3>No projects yet</h3><p>Add courses, books, resources, and projects tied to each goal.</p></div></div>`;
+    return;
+  }
+  
+  const typeIcon = {project:'🔨',course:'🎓',book:'📚',resource:'🔗',program:'💻',note:'📝'};
+  const statusCls = {planned:'background:#E8F1FB;color:#185FA5',ongoing:'background:#FFF3E0;color:#A05A00',done:'background:#E6F9EC;color:#1A7431'};
+  const statusLabel = {planned:'Planned',ongoing:'Ongoing',done:'Completed'};
+  
+  c.innerHTML = `<div class="grid-2">${projs.map(p=>{
+    const g = getGoal(p.goalId);
+    const gi = GOALS.findIndex(x=>x.id===p.goalId);
+    return `<div class="card goal-${gi}" style="position:relative">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:10px;flex:1">
+          <div style="font-size:20px">${typeIcon[p.type]||'📌'}</div>
+          <div>
+            <div style="font-size:14px;font-weight:600;color:var(--text)">${p.title}</div>
+            <div style="font-size:11.5px;color:var(--text2);margin-top:1px">${g?g.emoji+' '+g.short:''}</div>
+          </div>
+        </div>
+        <span style="font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:99px;${statusCls[p.status]||''};flex-shrink:0">${statusLabel[p.status]}</span>
+      </div>
+      ${p.desc?`<div style="font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:10px">${p.desc}</div>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:11px;color:var(--text3)">${fmtDate(p.date)}</div>
+        <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">Remove</button>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function switchEntryTab(type){
+  entryType = type;
+  document.querySelectorAll('#entry-type-tabs .tab').forEach((t,i)=>{t.classList.toggle('active', (i===0&&type==='learned')||(i===1&&type==='practiced'))});
+  document.getElementById('log-learned-section').style.display = type==='learned'?'block':'none';
+  document.getElementById('log-practiced-section').style.display = type==='practiced'?'block':'none';
+}
+
+function switchModalTab(type){
+  modalEntryType = type;
+  document.querySelectorAll('#log-modal .tab').forEach((t,i)=>{t.classList.toggle('active',(i===0&&type==='learned')||(i===1&&type==='practiced'))});
+  document.getElementById('modal-learned').style.display = type==='learned'?'block':'none';
+  document.getElementById('modal-practiced').style.display = type==='practiced'?'block':'none';
+}
+
+function setLogDate(){
+  document.getElementById('log-date').value = today();
+}
+
+function setLogGoal(gid){
+  document.getElementById('log-goal-select').value = gid;
+}
+
+function setProjectGoal(gid){
+  navigate('projects');
+  document.getElementById('project-filter').value = gid;
+  renderProjects();
+}
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+function saveEntry(){
+  const gid = document.getElementById('log-goal-select').value;
+  if(!gid){ alert('Please select a goal.'); return; }
+  const date = document.getElementById('log-date').value || today();
+  
+  const btn = document.getElementById('save-btn');
+  btn.innerHTML = '<div class="spinner"></div> Saving...';
+  btn.disabled = true;
+  
+  let entry = {id:uid(), goalId:gid, date, type:entryType, timestamp:Date.now()};
+  if(entryType==='learned'){
+    const topic = document.getElementById('log-learned-topic').value.trim();
+    if(!topic){ btn.textContent='Save Entry'; btn.disabled=false; alert('Enter a topic.'); return; }
+    entry.topic = topic;
+    entry.detail = document.getElementById('log-learned-detail').value.trim();
+    entry.source = document.getElementById('log-learned-source').value.trim();
+    entry.confidence = document.getElementById('log-learned-confidence').value;
+  } else {
+    const act = document.getElementById('log-practiced-activity').value.trim();
+    if(!act){ btn.textContent='Save Entry'; btn.disabled=false; alert('Enter an activity.'); return; }
+    entry.activity = act;
+    entry.detail = document.getElementById('log-practiced-detail').value.trim();
+    entry.duration = document.getElementById('log-practiced-duration').value;
+    entry.performance = document.getElementById('log-practiced-performance').value;
+  }
+  DB.entries.push(entry);
+  saveDB().then(()=>{
+    btn.textContent = '✓ Saved!';
+    setTimeout(()=>{ btn.textContent='Save Entry'; btn.disabled=false; },1500);
+    clearLogForm();
+    navigate('dashboard');
+  });
+}
+
+function saveModalEntry(){
+  const gid = document.getElementById('modal-goal-select').value;
+  if(!gid) return;
+  const btn = document.getElementById('modal-save-btn');
+  btn.innerHTML = '<div class="spinner"></div>';
+  btn.disabled = true;
+  
+  let entry = {id:uid(), goalId:gid, date:today(), type:modalEntryType, timestamp:Date.now()};
+  if(modalEntryType==='learned'){
+    const topic = document.getElementById('modal-learned-topic').value.trim();
+    if(!topic){ btn.textContent='Save'; btn.disabled=false; alert('Enter a topic.'); return; }
+    entry.topic = topic;
+    entry.detail = document.getElementById('modal-learned-detail').value.trim();
+    entry.confidence = document.getElementById('modal-learned-confidence').value;
+  } else {
+    const act = document.getElementById('modal-practiced-activity').value.trim();
+    if(!act){ btn.textContent='Save'; btn.disabled=false; alert('Enter an activity.'); return; }
+    entry.activity = act;
+    entry.detail = document.getElementById('modal-practiced-detail').value.trim();
+    entry.duration = document.getElementById('modal-practiced-duration').value;
+  }
+  DB.entries.push(entry);
+  saveDB().then(()=>{ closeModal('log-modal'); renderDashboard(); btn.textContent='Save'; btn.disabled=false; });
+}
+
+function clearLogForm(){
+  ['log-learned-topic','log-learned-detail','log-learned-source','log-practiced-activity','log-practiced-detail'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+}
+
+function deleteEntry(id, gid){
+  if(!confirm('Delete this entry?')) return;
+  DB.entries = DB.entries.filter(e=>e.id!==id);
+  saveDB().then(()=>renderGoalDetail(gid));
+}
+
+function saveProject(){
+  const gid = document.getElementById('proj-goal-select').value;
+  const title = document.getElementById('proj-title').value.trim();
+  if(!gid||!title){ alert('Fill in goal and title.'); return; }
+  const proj = {
+    id:uid(), goalId:gid, title,
+    type:document.getElementById('proj-type').value,
+    desc:document.getElementById('proj-desc').value.trim(),
+    status:document.getElementById('proj-status').value,
+    date:today(), timestamp:Date.now()
+  };
+  DB.projects.push(proj);
+  saveDB().then(()=>{ closeModal('project-modal'); renderProjects(); document.getElementById('proj-title').value=''; document.getElementById('proj-desc').value=''; });
+}
+
+function deleteProject(id){
+  if(!confirm('Remove this project?')) return;
+  DB.projects = DB.projects.filter(p=>p.id!==id);
+  saveDB().then(()=>renderProjects());
+}
+
+function openLogModal(){ document.getElementById('log-modal').classList.add('open'); }
+function openProjectModal(){ document.getElementById('project-modal').classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+async function init(){
+  await loadDB();
+  populateGoalSelects();
+  renderSidebarGoals();
+  setLogDate();
+  renderDashboard();
+}
+
+init();
+</script>
+</body>
+</html>
